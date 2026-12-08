@@ -1,0 +1,29 @@
+[
+ {
+  "shape": "Feature Stack",
+  "theme": "hedgerow",
+  "axes": "dark/high-contrast-serif/chromatic-green",
+  "hero": "Poster",
+  "nav": "slab",
+  "footer": "colophon block",
+  "imagery": "user films and stills",
+  "photos": 0,
+  "entry": "none beyond one hero settle and a scrubbed film fade",
+  "fingerprint": "poster-hero/statement/sticky-index-films/table-terms/cream-form/colophon",
+  "sections": [
+   "hero",
+   "statement",
+   "rooms",
+   "details",
+   "enquire",
+   "footer"
+  ],
+  "signature": "room-by-room films beside a pinned room index",
+  "waived": [
+   "83"
+  ],
+  "prompt": "cinematic one-page microsite for a fictional rental flat led by AI listing films",
+  "date": "2026-12-08",
+  "mode": "build"
+ }
+]
