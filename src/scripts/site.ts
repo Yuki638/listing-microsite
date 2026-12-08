@@ -1,19 +1,8 @@
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
 import { checkEnquiry, DEMO_NOTICE } from './enquiry';
 
-gsap.registerPlugin(ScrollTrigger);
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-/* Smooth scroll (off under reduced motion; touch keeps native scrolling) */
-let lenis: Lenis | null = null;
-if (!reduce) {
-  lenis = new Lenis({ lerp: 0.1 });
-  lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add((t) => lenis!.raf(t * 1000));
-  gsap.ticker.lagSmoothing(0);
-}
+// Set once the motion chunk has loaded (smooth scrolling on fine pointers only).
+let lenis: { scrollTo: (target: number | HTMLElement, opts: { offset: number }) => void } | null = null;
 
 // In-page links: scroll there, then move focus so keyboard and screen reader users land in the right place.
 document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {
@@ -24,7 +13,7 @@ document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {
     e.preventDefault();
     const navH = document.querySelector<HTMLElement>('.slab')?.offsetHeight ?? 0;
     if (lenis) lenis.scrollTo(id === 'top' ? 0 : target, { offset: -navH - 16 });
-    else window.scrollTo({ top: id === 'top' ? 0 : target.getBoundingClientRect().top + window.scrollY - navH - 16 });
+    else window.scrollTo({ top: id === 'top' ? 0 : target.getBoundingClientRect().top + window.scrollY - navH - 16, behavior: reduce ? 'auto' : 'smooth' });
     if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
     target.focus({ preventScroll: true });
     history.replaceState(null, '', `#${id}`);
@@ -32,60 +21,47 @@ document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {
 });
 
 /* Films: preload none, play in view, pause out of view, always pausable */
-document.querySelectorAll<HTMLElement>('[data-film]').forEach((fig) => {
-  const video = fig.querySelector('video')!;
-  const toggle = fig.querySelector<HTMLButtonElement>('[data-film-toggle]')!;
-  let heldByUser = reduce; // reduced motion: nothing plays until asked
-  let inView = false;
-  video.removeAttribute('controls');
-  toggle.hidden = false;
-  const label = () => { toggle.textContent = video.paused ? 'Play film' : 'Pause film'; };
-  const play = () => video.play().catch(() => { /* autoplay refused: the poster stays, the button still works */ });
-  video.addEventListener('play', label);
-  video.addEventListener('pause', label);
-  toggle.addEventListener('click', () => {
-    if (video.paused) { heldByUser = false; play(); }
-    else { heldByUser = true; video.pause(); }
-  });
-  new IntersectionObserver(([entry]) => {
-    inView = entry.isIntersecting;
-    if (inView && !heldByUser) play();
-    else if (!inView && !video.paused) video.pause();
-  }, { threshold: 0.35 }).observe(fig);
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) video.pause();
-    else if (inView && !heldByUser) play();
-  });
-});
-
-/* Room index follows the scroll (state, not motion: runs under reduced motion too) */
-const links = new Map(
-  [...document.querySelectorAll<HTMLAnchorElement>('[data-index]')].map((a) => [a.dataset.index!, a]),
-);
-document.querySelectorAll<HTMLElement>('[data-room]').forEach((room) => {
-  ScrollTrigger.create({
-    trigger: room,
-    start: 'top 55%',
-    end: 'bottom 55%',
-    onToggle: (self) => {
-      if (!self.isActive) return;
-      links.forEach((a) => a.removeAttribute('aria-current'));
-      links.get(room.id)?.setAttribute('aria-current', 'location');
-    },
-  });
-});
-
-/* Motion: one settle in the hero, one scrubbed fade on the room films */
-if (!reduce) {
-  gsap.from('.hero__content > *', { opacity: 0, y: 8, duration: 0.6, stagger: 0.07, ease: 'expo.out', clearProps: 'all' });
-  // Only the pictures fade, so text never sits at low contrast mid-scroll.
-  gsap.utils.toArray<HTMLElement>('.room .film > video, .room .film > picture').forEach((room) => {
-    gsap.fromTo(room, { opacity: 0.3, y: 12 }, {
-      opacity: 1, y: 0, ease: 'none',
-      scrollTrigger: { trigger: room, start: 'top 95%', end: 'top 60%', scrub: true },
+function setUpFilms() {
+  document.querySelectorAll<HTMLElement>('[data-film]').forEach((fig) => {
+    const video = fig.querySelector('video')!;
+    const toggle = fig.querySelector<HTMLButtonElement>('[data-film-toggle]')!;
+    let heldByUser = reduce; // reduced motion: nothing plays until asked
+    let inView = false;
+    video.removeAttribute('controls');
+    toggle.hidden = false;
+    const label = () => { toggle.textContent = video.paused ? 'Play film' : 'Pause film'; };
+    const play = () => video.play().catch(() => { /* autoplay refused: the poster stays, the button still works */ });
+    video.addEventListener('play', label);
+    video.addEventListener('pause', label);
+    toggle.addEventListener('click', () => {
+      if (video.paused) { heldByUser = false; play(); }
+      else { heldByUser = true; video.pause(); }
+    });
+    new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      if (inView && !heldByUser) play();
+      else if (!inView && !video.paused) video.pause();
+    }, { threshold: 0.35 }).observe(fig);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) video.pause();
+      else if (inView && !heldByUser) play();
     });
   });
 }
+
+/* GSAP, ScrollTrigger and Lenis load on the first scroll, wheel, touch or key press, keeping them off the first paint */
+let motionLoaded = false;
+const loadMotion = () => {
+  if (motionLoaded) return;
+  motionLoaded = true;
+  EVENTS.forEach((ev) => window.removeEventListener(ev, loadMotion));
+  import('./motion').then((m) => { lenis = m.start(reduce); });
+};
+const EVENTS = ['scroll', 'wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
+EVENTS.forEach((ev) => window.addEventListener(ev, loadMotion, { passive: true }));
+if (window.scrollY > 0 || location.hash) loadMotion();
+
+setUpFilms();
 
 /* Enquiry: checks the fields, then says plainly that nothing was sent */
 const form = document.querySelector<HTMLFormElement>('#enquiry-form');
