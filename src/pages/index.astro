@@ -11,13 +11,15 @@ import bathroom from '../assets/media/bathroom.jpg';
 import balcony from '../assets/media/balcony.jpg';
 import exteriorStill from '../assets/media/exterior-still.jpg';
 import icon from '../assets/yuki-works-icon.png';
+import prataUrl from '@fontsource/prata/files/prata-latin-400-normal.woff2?url';
+import manropeUrl from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const film = (name: string) => ({ webm: `${base}/media/${name}.webm`, mp4: `${base}/media/${name}.mp4` });
-const poster = async (src: ImageMetadata) => (await getImage({ src, width: 1280, format: 'webp', quality: 70 })).src;
+const poster = async (src: ImageMetadata, width = 960) => (await getImage({ src, width, format: 'webp', quality: 70 })).src;
 const shareImage = await getImage({ src: exterior, width: 1200, format: 'jpg', quality: 78 });
 
-const heroPoster = await poster(exterior);
+const heroPoster = await poster(exterior, 1280);
 const rooms = [
   { id: 'living-room', name: 'Living room', size: '24 m²', film: film('living-room'), poster: await poster(living),
     alt: 'A pale linen sofa on an oak floor, sheer curtains on two walls of windows, a sage kitchen island behind.',
@@ -57,6 +59,8 @@ const canonical = new URL(import.meta.env.BASE_URL, Astro.site).href;
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml">
   <link rel="preload" as="image" href={heroPoster} fetchpriority="high">
+  <link rel="preload" as="font" type="font/woff2" href={prataUrl} crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href={manropeUrl} crossorigin>
   <style is:inline>html, body { overflow-x: clip; }</style>
   <script is:inline>document.documentElement.classList.add('js');</script>
 </head>
