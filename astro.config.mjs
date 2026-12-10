@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://yuki638.github.io',
+  site: 'https://yukiworks.live',
   base: '/listing-microsite',
   trailingSlash: 'ignore',
   build: { inlineStylesheets: 'always' },
