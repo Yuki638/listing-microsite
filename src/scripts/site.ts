@@ -11,9 +11,8 @@ document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {
     const target = id === 'top' ? document.getElementById('main') : document.getElementById(id);
     if (!target) return;
     e.preventDefault();
-    const navH = document.querySelector<HTMLElement>('.slab')?.offsetHeight ?? 0;
-    if (lenis) lenis.scrollTo(id === 'top' ? 0 : target, { offset: -navH - 16 });
-    else window.scrollTo({ top: id === 'top' ? 0 : target.getBoundingClientRect().top + window.scrollY - navH - 16, behavior: reduce ? 'auto' : 'smooth' });
+    if (lenis) lenis.scrollTo(id === 'top' ? 0 : target, { offset: -16 });
+    else window.scrollTo({ top: id === 'top' ? 0 : target.getBoundingClientRect().top + window.scrollY - 16, behavior: reduce ? 'auto' : 'smooth' });
     if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
     target.focus({ preventScroll: true });
     history.replaceState(null, '', `#${id}`);
@@ -49,7 +48,7 @@ function setUpFilms() {
   });
 }
 
-/* GSAP, ScrollTrigger and Lenis load on the first scroll, wheel, touch or key press, keeping them off the first paint */
+/* Lenis loads on the first scroll, wheel, touch or key press, keeping them off the first paint */
 let motionLoaded = false;
 const loadMotion = () => {
   if (motionLoaded) return;
@@ -62,6 +61,66 @@ EVENTS.forEach((ev) => window.addEventListener(ev, loadMotion, { passive: true }
 if (window.scrollY > 0 || location.hash) loadMotion();
 
 setUpFilms();
+setUpPlan();
+
+/* The plan: draws when it comes into view, lights the room being read, moves the sun with the scroll */
+function setUpPlan() {
+  const svg = document.querySelector<SVGSVGElement>('[data-plan]');
+  const walk = document.querySelector<HTMLElement>('#walk');
+  if (!svg || !walk) return;
+  const rooms = [...document.querySelectorAll<HTMLElement>('[data-room]')];
+  const shapes = new Map([...svg.querySelectorAll<SVGPathElement>('[data-room-shape]')].map((p) => [p.dataset.roomShape!, p]));
+  const labels = new Map([...svg.querySelectorAll<SVGTextElement>('[data-label]')].map((t) => [t.dataset.label!, t]));
+  const marker = svg.querySelector<SVGGElement>('[data-marker]')!;
+  const sun = svg.querySelector<SVGGElement>('[data-sun]')!;
+  const patch = svg.querySelector<SVGCircleElement>('[data-sun-patch]')!;
+  const sunPath = svg.querySelector<SVGPathElement>('[data-sun-path]')!;
+  const now = document.querySelector<HTMLElement>('[data-plan-now]');
+  const sunLen = sunPath.getTotalLength();
+
+  new IntersectionObserver(([e], io) => {
+    if (!e.isIntersecting) return;
+    svg.classList.add('is-drawn');
+    io.disconnect();
+  }, { threshold: 0.3 }).observe(svg);
+
+  const light = (index: number) => {
+    rooms.forEach((room, i) => {
+      shapes.get(room.id)?.classList.toggle('is-lit', i === index);
+      shapes.get(room.id)?.classList.toggle('is-past', i < index);
+      labels.get(room.id)?.classList.toggle('is-lit', i === index);
+    });
+    const shape = shapes.get(rooms[index].id);
+    if (shape) {
+      marker.removeAttribute('hidden');
+      marker.style.transform = `translate(${shape.dataset.cx}px, ${shape.dataset.cy}px)`;
+    }
+    if (now) now.textContent = `${String(index + 1).padStart(2, '0')} ${rooms[index].querySelector('h3')!.textContent}, ${rooms[index].querySelector('.room__meta span:last-child')!.textContent}`;
+  };
+  // A room is "current" while it crosses the middle of the screen (state, so it runs under reduced motion too).
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) light(rooms.indexOf(e.target as HTMLElement)); });
+  }, { rootMargin: '-50% 0px -50% 0px' });
+  rooms.forEach((r) => io.observe(r));
+
+  // Daylight: 0 at the first room (morning, east) to 1 at the last (evening, west).
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const first = rooms[0].getBoundingClientRect();
+    const last = rooms[rooms.length - 1].getBoundingClientRect();
+    const mid = innerHeight / 2;
+    const day = Math.min(1, Math.max(0, (mid - first.top) / Math.max(1, last.bottom - first.top)));
+    svg.style.setProperty('--day', day.toFixed(3));
+    const p = sunPath.getPointAtLength(day * sunLen);
+    sun.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`);
+    patch.setAttribute('transform', `translate(${(640 - day * 780).toFixed(1)} ${(170 + Math.sin(Math.PI * day) * 80).toFixed(1)})`);
+  };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue, { passive: true });
+  update();
+}
 
 /* Enquiry: checks the fields, then says plainly that nothing was sent */
 const form = document.querySelector<HTMLFormElement>('#enquiry-form');

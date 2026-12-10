@@ -1,8 +1,10 @@
 ---
 import { getImage, Picture } from 'astro:assets';
-import '@fontsource/prata/400.css';
-import '@fontsource-variable/manrope/wght.css';
+import '@fontsource-variable/newsreader/opsz.css';
+import '@fontsource-variable/newsreader/wght-italic.css';
+import '@fontsource-variable/geist-mono/wght.css';
 import '../styles/site.css';
+import Plan from '../components/Plan.astro';
 import exterior from '../assets/media/exterior-dusk.jpg';
 import living from '../assets/media/living-room.jpg';
 import kitchen from '../assets/media/kitchen.jpg';
@@ -11,35 +13,36 @@ import bathroom from '../assets/media/bathroom.jpg';
 import balcony from '../assets/media/balcony.jpg';
 import exteriorStill from '../assets/media/exterior-still.jpg';
 import icon from '../assets/yuki-works-icon.png';
-import prataUrl from '@fontsource/prata/files/prata-latin-400-normal.woff2?url';
-import manropeUrl from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
+import serifUrl from '@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2?url';
+import monoUrl from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const film = (name: string) => ({ webm: `${base}/media/${name}.webm`, mp4: `${base}/media/${name}.mp4` });
 const poster = async (src: ImageMetadata, width = 960) => (await getImage({ src, width, format: 'webp', quality: 70 })).src;
 const shareImage = await getImage({ src: exterior, width: 1200, format: 'jpg', quality: 78 });
-
 const heroPoster = await poster(exterior, 1280);
+
+// The walk follows one day: east light in the bedroom first, the west balcony at sunset last.
 const rooms = [
-  { id: 'living-room', name: 'Living room', size: '24 m²', film: film('living-room'), poster: await poster(living),
+  { id: 'bedroom', name: 'Bedroom', size: '14 m²', hour: 'First light', film: film('bedroom'), poster: await poster(bedroom),
+    alt: 'A low oak bed in oatmeal linen, a lamp on the bedside table, linen curtains at a window onto trees.',
+    text: 'The quiet room at the back. Oak floor, linen curtains and a window that looks east into the trees, so the morning finds you here first.' },
+  { id: 'bathroom', name: 'Bathroom', size: '7 m²', hour: 'Morning', still: bathroom,
+    alt: 'Stone grey tiles, an oak vanity with a white vessel basin, a round backlit mirror and a walk-in glass shower.',
+    text: 'Stone grey tiles, an oak vanity, a backlit mirror and a walk-in shower behind clear glass. Across the hall from the bedroom door.' },
+  { id: 'kitchen', name: 'Kitchen', size: '12 m²', hour: 'Midday', film: film('kitchen'), poster: await poster(kitchen),
+    alt: 'Sage green cabinets, white marble worktops, brass taps and pendant lights over an island with three oak stools.',
+    text: 'Sage cabinets, marble worktops and brass taps along the north window. Open oak shelves hold the things you reach for every day.' },
+  { id: 'living-room', name: 'Living room', size: '24 m²', hour: 'Afternoon', film: film('living-room'), poster: await poster(living),
     alt: 'A pale linen sofa on an oak floor, sheer curtains on two walls of windows, a sage kitchen island behind.',
     text: 'Light comes in on two sides through floor-length sheers. The sofa faces the windows, and the kitchen island is three steps away.' },
-  { id: 'kitchen', name: 'Kitchen', size: '12 m²', film: film('kitchen'), poster: await poster(kitchen),
-    alt: 'Sage green cabinets, white marble worktops, brass taps and pendant lights over an island with three oak stools.',
-    text: 'Sage cabinets, marble worktops and brass taps. Open oak shelves hold the things you reach for every day.' },
-  { id: 'bedroom', name: 'Bedroom', size: '14 m²', film: film('bedroom'), poster: await poster(bedroom),
-    alt: 'A low oak bed in oatmeal linen, a lamp on the bedside table, linen curtains at a window onto trees.',
-    text: 'The quiet room at the back. Oak floor, linen curtains and a window that looks into the trees.' },
-  { id: 'bathroom', name: 'Bathroom', size: '7 m²', still: bathroom,
-    alt: 'Stone grey tiles, an oak vanity with a white vessel basin, a round backlit mirror and a walk-in glass shower.',
-    text: 'Stone grey tiles, an oak vanity, a backlit mirror and a walk-in shower behind clear glass.' },
-  { id: 'balcony', name: 'Balcony', size: '7 m²', film: film('balcony'), poster: await poster(balcony),
+  { id: 'balcony', name: 'Balcony', size: '7 m²', hour: 'Sunset', film: film('balcony'), poster: await poster(balcony),
     alt: 'A timber balcony deck with a table for two, potted olive and herbs, string lights, and treetops at sunset.',
-    text: 'A timber deck above the treetops, facing west. Room for a table for two and a row of herbs in pots.' },
+    text: 'A timber deck above the treetops, facing west. Room for a table for two and a row of herbs in pots, and the last of the sun.' },
 ];
 
 const title = 'Sorrel Court, Flat 3B: a one-bedroom flat with a west balcony (demo property)';
-const description = 'A fictional third-floor flat shown room by room in short AI listing films. A Yuki Works showcase: the property, photos and films are not real.';
+const description = 'A fictional third-floor flat, walked through on its floor plan from first light to sunset in short AI listing films. A Yuki Works showcase: the property, photos and films are not real.';
 const canonical = new URL(import.meta.env.BASE_URL, Astro.site).href;
 ---
 <!doctype html>
@@ -50,7 +53,7 @@ const canonical = new URL(import.meta.env.BASE_URL, Astro.site).href;
   <title>{title}</title>
   <meta name="description" content={description}>
   <link rel="canonical" href={canonical}>
-  <meta name="theme-color" content="#16301f">
+  <meta name="theme-color" content="#1d1b18">
   <meta property="og:type" content="website">
   <meta property="og:title" content={title}>
   <meta property="og:description" content={description}>
@@ -59,25 +62,18 @@ const canonical = new URL(import.meta.env.BASE_URL, Astro.site).href;
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml">
   <link rel="preload" as="image" href={heroPoster} fetchpriority="high">
-  <link rel="preload" as="font" type="font/woff2" href={prataUrl} crossorigin>
-  <link rel="preload" as="font" type="font/woff2" href={manropeUrl} crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href={serifUrl} crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href={monoUrl} crossorigin>
   <style is:inline>html, body { overflow-x: clip; }</style>
   <script is:inline>document.documentElement.classList.add('js');</script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
 
-  <header class="slab">
-    <div class="container slab__row">
-      <a class="wordmark" href="#top">Sorrel Court</a>
-      <nav class="slab__nav" aria-label="Sections">
-        <ul>
-          <li><a href="#rooms">Rooms</a></li>
-          <li><a href="#details">Details</a></li>
-        </ul>
-      </nav>
-      <a class="btn btn--primary" href="#enquire">Arrange a viewing</a>
-    </div>
+  <header class="masthead">
+    <a class="masthead__mark" href="#top">Sorrel Court</a>
+    <p class="masthead__note">Fictional demo listing, AI films</p>
+    <a class="pill pill--light" href="#viewing">Book a viewing</a>
   </header>
 
   <main id="main" tabindex="-1">
@@ -88,142 +84,149 @@ const canonical = new URL(import.meta.env.BASE_URL, Astro.site).href;
           <source src={film('exterior-dusk').webm} type="video/webm">
           <source src={film('exterior-dusk').mp4} type="video/mp4">
         </video>
-        <button class="film__toggle" type="button" data-film-toggle hidden>Play film</button>
-        <figcaption class="film__note">Demo property, fictional. Photos and films are AI-generated.</figcaption>
+        <button class="film__toggle" type="button" data-film-toggle hidden>Pause film</button>
       </figure>
-      <div class="hero__scrim">
-        <div class="container hero__content">
-          <h1 id="hero-h">Come home to the evening light.</h1>
-          <p class="lead">A third-floor, one-bedroom flat with a west balcony above the trees.</p>
-          <div class="actions">
-            <a class="btn btn--primary" href="#enquire">Arrange a viewing</a>
-            <a class="btn btn--secondary" href="#rooms">Walk through the rooms</a>
-          </div>
+      <div class="hero__copy">
+        <h1 id="hero-h">Sorrel Court</h1>
+        <p class="hero__lead">A one-bedroom flat, walked through on its plan from dawn to dusk.</p>
+        <div class="hero__actions">
+          <a class="pill pill--light" href="#walk">Walk through the plan</a>
+          <a class="hero__link" href="#viewing">Book a viewing</a>
         </div>
       </div>
+      <p class="hero__label">Demo property, fictional. Photos and films are AI-generated.</p>
     </section>
 
-    <section class="intro container" aria-labelledby="intro-h">
-      <h2 id="intro-h" class="statement">Sixty-four square metres, three floors up, with the trees on one side and the street lamps on the other.</h2>
-      <p class="intro__note"><strong>Demo property.</strong> Sorrel Court is fictional, made for a Yuki Works showcase. Every photo and film here is AI-generated.</p>
-    </section>
+    <section class="walk" id="walk" aria-labelledby="walk-h">
+      <header class="walk__intro">
+        <h2 id="walk-h">A day on one floor.</h2>
+        <p class="walk__lead">Sixty-four square metres, three floors up, with the trees to the east and the sunset to the west. Scroll and the plan follows you from room to room while the daylight crosses it.</p>
+        <dl class="sheet">
+          <div><dt>Drawing</dt><dd>Plan at third floor</dd></div>
+          <div><dt>Scale</dt><dd>Drawn to fit your screen</dd></div>
+          <div><dt>Status</dt><dd>Fictional property, AI-generated imagery</dd></div>
+        </dl>
+      </header>
 
-    <section class="rooms container" id="rooms" aria-labelledby="rooms-h">
-      <div class="rooms__pane">
-        <h2 id="rooms-h">Room by room</h2>
-        <p class="rooms__lede">Short films in viewing order, from the front door to the balcony.</p>
-        <ol class="rooms__index">
-          {rooms.map((r) => (
-            <li><a href={`#${r.id}`} data-index={r.id}><span class="rooms__name">{r.name}</span><span class="rooms__size">{r.size}</span></a></li>
-          ))}
-        </ol>
-        <a class="btn btn--secondary" href="#enquire">Arrange a viewing</a>
+      <div class="walk__plan">
+        <figure class="planbox">
+          <Plan />
+          <figcaption class="planbox__cap">
+            <span class="planbox__now" data-plan-now aria-hidden="true">The plan</span>
+            <a class="planbox__book" href="#viewing">Book a viewing</a>
+          </figcaption>
+        </figure>
       </div>
-      <div class="rooms__scroll">
-        {rooms.map((r) => (
-          <article class="room" id={r.id} aria-labelledby={`${r.id}-h`} data-room>
-            <div class="room__text">
+
+      {rooms.map((r, i) => (
+        <article class="room" id={r.id} aria-labelledby={`${r.id}-h`} data-room>
+          <header class="room__head">
+            <Plan mini active={r.id} />
+            <p class="room__no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
+            <div class="room__title">
               <h3 id={`${r.id}-h`}>{r.name}</h3>
-              <p>{r.text}</p>
+              <p class="room__meta"><span>{r.size}</span> <span>{r.hour.toLowerCase()}</span></p>
             </div>
-            {r.film ? (
-              <figure class="film" data-film>
-                <video muted loop playsinline controls preload="none" poster={r.poster} width="1280" height="720" aria-label={`Film: ${r.alt}`}>
-                  <source src={r.film.webm} type="video/webm">
-                  <source src={r.film.mp4} type="video/mp4">
-                </video>
-                <button class="film__toggle" type="button" data-film-toggle hidden>Play film</button>
-              </figure>
-            ) : (
-              <figure class="film film--still">
-                <Picture src={r.still!} formats={['avif', 'webp']} widths={[640, 960, 1376]} sizes="(min-width: 60rem) 58vw, 100vw" alt={r.alt} loading="lazy" />
-                <figcaption class="film__note">A still photo: this room has no film.</figcaption>
-              </figure>
-            )}
-          </article>
-        ))}
-      </div>
+          </header>
+          {r.film ? (
+            <figure class="film plate" data-film>
+              <video muted loop playsinline controls preload="none" poster={r.poster} width="1280" height="720" aria-label={`Film: ${r.alt}`}>
+                <source src={r.film.webm} type="video/webm">
+                <source src={r.film.mp4} type="video/mp4">
+              </video>
+              <button class="film__toggle" type="button" data-film-toggle hidden>Play film</button>
+            </figure>
+          ) : (
+            <figure class="film plate plate--still">
+              <Picture src={r.still!} formats={['avif', 'webp']} widths={[640, 960, 1376]} sizes="(min-width: 64rem) 46vw, 100vw" alt={r.alt} loading="lazy" />
+            </figure>
+          )}
+          <p class="room__text">{r.text}</p>
+          <p class="room__plate">{r.film ? `Film ${i + 1}, AI-generated.` : `Plate ${i + 1}, an AI-generated still: this room has no film.`}</p>
+        </article>
+      ))}
     </section>
 
-    <section class="details container" id="details" aria-labelledby="details-h">
-      <div class="details__head">
-        <h2 id="details-h">The flat in detail</h2>
+    <section class="schedule-sec" id="details" aria-labelledby="details-h">
+      <div class="schedule-sec__head">
+        <h2 id="details-h">Schedule of accommodation</h2>
         <p>Every figure here belongs to a fictional flat.</p>
       </div>
-      <div class="details__grid">
-        <table class="schedule">
-          <caption class="visually-hidden">Rooms and floor areas</caption>
-          <thead><tr><th scope="col">Room</th><th scope="col" class="num">Area</th><th scope="col">Notes</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Living room</th><td class="num">24 m²</td><td>Windows on two sides</td></tr>
-            <tr><th scope="row">Kitchen</th><td class="num">12 m²</td><td>Island, open shelves</td></tr>
-            <tr><th scope="row">Bedroom</th><td class="num">14 m²</td><td>Faces the trees</td></tr>
-            <tr><th scope="row">Bathroom</th><td class="num">7 m²</td><td>Walk-in shower</td></tr>
-            <tr><th scope="row">Hall and storage</th><td class="num">7 m²</td><td>Coat cupboard</td></tr>
-            <tr><th scope="row">Balcony</th><td class="num">7 m²</td><td>Faces west</td></tr>
-          </tbody>
-          <tfoot><tr><th scope="row">Inside, in all</th><td class="num">64 m²</td><td>Third floor, lift</td></tr></tfoot>
-        </table>
-        <dl class="terms">
-          <div><dt>Rent</dt><dd class="figure">£1,850 <span>a month</span></dd></div>
-          <div><dt>Deposit</dt><dd>Five weeks’ rent</dd></div>
-          <div><dt>Available</dt><dd>From 1 March</dd></div>
-          <div><dt>Tenancy</dt><dd>Twelve months, then rolling</dd></div>
-          <div><dt>Furnishing</dt><dd>As shown, or unfurnished</dd></div>
-          <div><dt>Pets</dt><dd>By arrangement</dd></div>
-        </dl>
-      </div>
+      <table class="schedule">
+        <caption class="visually-hidden">Rooms and floor areas</caption>
+        <thead><tr><th scope="col">Room</th><th scope="col" class="num">Area</th><th scope="col">Notes</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Living room</th><td class="num">24 m²</td><td>Windows on two sides</td></tr>
+          <tr><th scope="row">Kitchen</th><td class="num">12 m²</td><td>Island, open shelves</td></tr>
+          <tr><th scope="row">Bedroom</th><td class="num">14 m²</td><td>Faces the trees</td></tr>
+          <tr><th scope="row">Bathroom</th><td class="num">7 m²</td><td>Walk-in shower</td></tr>
+          <tr><th scope="row">Hall and storage</th><td class="num">7 m²</td><td>Coat cupboard</td></tr>
+          <tr><th scope="row">Balcony</th><td class="num">7 m²</td><td>Faces west</td></tr>
+        </tbody>
+        <tfoot><tr><th scope="row">Inside, in all</th><td class="num">64 m²</td><td>Third floor, lift</td></tr></tfoot>
+      </table>
+      <dl class="terms">
+        <div class="terms__rent"><dt>Rent</dt><dd><span class="figure">£1,850</span> a month</dd></div>
+        <div><dt>Deposit</dt><dd>Five weeks’ rent</dd></div>
+        <div><dt>Available</dt><dd>From 1 March</dd></div>
+        <div><dt>Tenancy</dt><dd>Twelve months, then rolling</dd></div>
+        <div><dt>Furnishing</dt><dd>As shown, or unfurnished</dd></div>
+        <div><dt>Pets</dt><dd>By arrangement</dd></div>
+      </dl>
     </section>
 
-    <section class="enquire" id="enquire" aria-labelledby="enquire-h">
-      <div class="container enquire__grid">
-        <div class="enquire__place">
-          <figure class="enquire__photo">
-            <Picture src={exteriorStill} formats={['avif', 'webp']} widths={[640, 960, 1376]} sizes="(min-width: 60rem) 45vw, 100vw" alt="Sorrel Court from the street at dusk, the entrance lit between low planting beds." loading="lazy" />
-          </figure>
-          <dl class="visit">
-            <div><dt>Address</dt><dd>Flat 3B, Sorrel Court<br>14 Lantern Row, Larchfield<br><span class="visit__aside">(a made-up street in a made-up town)</span></dd></div>
-            <div><dt>Viewings</dt><dd>Weekday evenings, 6 to 8 pm<br>Saturday mornings, 10 to 12</dd></div>
-          </dl>
-        </div>
-        <form class="form" id="enquiry-form" novalidate>
-          <h2 id="enquire-h">Arrange a viewing</h2>
-          <p class="form__demo">This is a demo form. Nothing you type leaves this page.</p>
-          <div class="field">
-            <label for="f-name">Your name</label>
-            <input id="f-name" name="name" type="text" autocomplete="name" required>
-          </div>
-          <div class="field">
-            <label for="f-email">Email address</label>
-            <input id="f-email" name="email" type="email" autocomplete="email" required>
-          </div>
-          <fieldset class="seg">
-            <legend>When suits you</legend>
-            <div class="seg__row">
-              <input type="radio" name="slot" id="s1" value="weekday" required><label for="s1">Weekday evening</label>
-              <input type="radio" name="slot" id="s2" value="saturday"><label for="s2">Saturday morning</label>
-              <input type="radio" name="slot" id="s3" value="video"><label for="s3">Video call</label>
-            </div>
-          </fieldset>
-          <div class="field">
-            <label for="f-msg">Anything to ask <span class="field__opt">(optional)</span></label>
-            <textarea id="f-msg" name="message" rows="3"></textarea>
-          </div>
-          <button class="btn btn--primary" type="button" data-submit>Request a viewing</button>
-          <p class="form__status" id="form-status" role="status" aria-live="polite"></p>
-        </form>
+    <section class="viewing" id="viewing" aria-labelledby="viewing-h">
+      <div class="viewing__story">
+        <h2 id="viewing-h">Come and see it in this light.</h2>
+        <p class="viewing__lead">Viewings run on weekday evenings, while the sun is on the balcony, and on Saturday mornings.</p>
+        <figure class="viewing__photo">
+          <Picture src={exteriorStill} formats={['avif', 'webp']} widths={[640, 960, 1376]} sizes="(min-width: 64rem) 40vw, 100vw" alt="Sorrel Court from the street at dusk, the entrance lit between low planting beds." loading="lazy" />
+        </figure>
       </div>
+
+      <form class="titleblock" id="enquiry-form" novalidate aria-labelledby="form-h">
+        <div class="tb tb--head">
+          <h3 id="form-h">Request for a viewing</h3>
+          <p class="tb__demo">A demo form. Nothing you type leaves this page.</p>
+        </div>
+        <dl class="tb tb--facts">
+          <div><dt>Project</dt><dd>Flat 3B, Sorrel Court, 14 Lantern Row, Larchfield <span class="tb__aside">(a made-up street in a made-up town)</span></dd></div>
+          <div><dt>Viewings</dt><dd>Weekdays 6 to 8 pm, Saturdays 10 to 12</dd></div>
+        </dl>
+        <div class="tb field">
+          <label for="f-name">Your name</label>
+          <input id="f-name" name="name" type="text" autocomplete="name" required>
+        </div>
+        <div class="tb field">
+          <label for="f-email">Email address</label>
+          <input id="f-email" name="email" type="email" autocomplete="email" required>
+        </div>
+        <fieldset class="tb seg">
+          <legend>When suits you</legend>
+          <div class="seg__row">
+            <input type="radio" name="slot" id="s1" value="weekday" required><label for="s1">Weekday evening</label>
+            <input type="radio" name="slot" id="s2" value="saturday"><label for="s2">Saturday morning</label>
+            <input type="radio" name="slot" id="s3" value="video"><label for="s3">Video call</label>
+          </div>
+        </fieldset>
+        <div class="tb field tb--wide">
+          <label for="f-msg">Anything to ask <span class="field__opt">(optional)</span></label>
+          <textarea id="f-msg" name="message" rows="2"></textarea>
+        </div>
+        <div class="tb tb--submit">
+          <button class="pill pill--accent" type="button" data-submit>Request a viewing</button>
+          <p class="form__status" id="form-status" role="status" aria-live="polite"></p>
+        </div>
+      </form>
     </section>
   </main>
 
   <footer class="colophon">
-    <div class="container colophon__row">
-      <p>Sorrel Court, Flat 3B, 14 Lantern Row, Larchfield is a fictional flat, invented for a Yuki Works showcase of AI listing films. The photos are AI-generated stills, and the films were made from them with Google Flow. No real agency, landlord or tenant is involved.</p>
-      <a class="credit" href="https://yuki638.github.io/yuki-works/">
-        <img src={icon.src} width="32" height="32" alt="" loading="lazy" decoding="async">
-        <span>Made by Yuki Works</span>
-      </a>
-    </div>
+    <p>Sorrel Court, Flat 3B, 14 Lantern Row, Larchfield is a fictional flat, invented for a Yuki Works showcase of AI listing films. The photos are AI-generated stills, and the films were made from them with Google Flow. The plan is drawn to match them. No real agency, landlord or tenant is involved.</p>
+    <a class="credit" href="https://yuki638.github.io/yuki-works/">
+      <img src={icon.src} width="32" height="32" alt="" loading="lazy" decoding="async">
+      <span>Made by Yuki Works</span>
+    </a>
   </footer>
 
   <script>
