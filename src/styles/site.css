@@ -237,7 +237,7 @@ em { font-style: italic; }
 
 /* phones: the key plan rides with each room, films run edge to edge */
 @media (max-width: 40rem) {
-  .masthead { padding-block: var(--space-md); }
+  .masthead { gap: var(--space-sm); padding-block: var(--space-md); }
   .masthead__note { display: none; }
   .masthead .pill { min-height: 44px; padding-inline: var(--space-md); }
   .hero h1 { font-size: 24vw; line-height: 0.82; }
